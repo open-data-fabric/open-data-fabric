@@ -39,12 +39,11 @@ Tasks and flow runs are short-lived - they are deleted as soon as they finish, s
 
 
 ## Task
-A `Task` resource represents a single unit of work. Its `spec` captures the **intent**: the kind of operation, the target resource, and high-level parameters. This is what an operator or a `FlowRun` controller writes when creating a task. The spec is stable, human-readable, and never rewritten.
+A `Task` resource represents a single unit of work. Its `spec` captures the **intent**: the kind of operation, the target resource, and high-level parameters. This is what an operator or a `FlowRun` controller writes when creating a task. The spec is stable, human-readable, and never rewritten. Tasks are usually created without a name, letting the node [generate](resource-framework.md#identity) one.
 
 ```yaml
 $schema: https://opendatafabric.org/schemas/tasks/v1alpha1/Task
 headers:
-  name: task-123456
   ownerReferences:
     - FlowRun:c27331ce-ce88-4ff9-8c5a-4ce8107cc03f  # FlowRun that spawned this task
 spec:
@@ -64,7 +63,8 @@ Example of a task after planning and execution:
 ```yaml
 $schema: https://opendatafabric.org/schemas/tasks/v1alpha1/Task
 headers:
-  name: task-123456
+  id: a1b2c3d4-1111-2222-3333-444444444444
+  name: task-a1b2c3d4-1111-2222-3333-444444444444
   ownerReferences:
     - FlowRun:c27331ce-ce88-4ff9-8c5a-4ce8107cc03f
   deletedAt: 2026-09-11T02:23:41Z  # Deleted upon completion, readable until the retention period ends
@@ -257,7 +257,6 @@ A `FlowRun` resource ([`FlowRunSpec`](../../schemas/flows/v1alpha1/FlowRunSpec.j
 ```yaml
 $schema: https://opendatafabric.org/schemas/flows/v1alpha1/FlowRun
 headers:
-  name: flow-run-123456
   ownerReferences:
     - Flow:c27331ce-ce88-4ff9-8c5a-4ce8107cc03f  # Flow that spawned this run
 spec:

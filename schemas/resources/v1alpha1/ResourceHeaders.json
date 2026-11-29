@@ -23,7 +23,7 @@
     "name": {
       "type": "string",
       "format": "resource-name",
-      "description": "Symbolic name of a resource that identifies it within a scope of an onwing account."
+      "description": "Symbolic name of a resource that identifies it within a scope of an owning account."
     },
     "account": {
       "$ref": "https://opendatafabric.org/schemas/auth/v1alpha1/ResourceOwnerHandle",

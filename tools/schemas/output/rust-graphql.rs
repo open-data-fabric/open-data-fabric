@@ -1588,7 +1588,7 @@ impl From<odf::meta::resources::ResourceHandle> for ResourceHandle {
 pub struct ResourceHeaders {
     /// Unique identifier of a resource within entire ODF node. Automatically assigned upon resource creation.
     pub id: ResourceID<'static>,
-    /// Symbolic name of a resource that identifies it within a scope of an onwing account.
+    /// Symbolic name of a resource that identifies it within a scope of an owning account.
     pub name: ResourceName<'static>,
     /// Link to the account that owns the resource.
     pub account: ResourceOwnerHandle,

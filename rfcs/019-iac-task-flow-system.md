@@ -67,6 +67,8 @@ Example of a task as created by a `FlowRun` controller (spec describes only the 
 ```yaml
 $schema: https://opendatafabric.org/schemas/tasks/v1alpha1/Task
 headers:
+  id: a1b2c3d4-1111-2222-3333-444444444444
+  name: task-a1b2c3d4-1111-2222-3333-444444444444
   ownerReferences:
     - FlowRun:c27331ce-ce88-4ff9-8c5a-4ce8107cc03f  # ResourceRef of the FlowRun that spawned this task
 spec:
@@ -82,6 +84,8 @@ Example of the same task after planning and execution:
 ```yaml
 $schema: https://opendatafabric.org/schemas/tasks/v1alpha1/Task
 headers:
+  id: a1b2c3d4-1111-2222-3333-444444444444
+  name: task-a1b2c3d4-1111-2222-3333-444444444444
   ownerReferences:
     - FlowRun:c27331ce-ce88-4ff9-8c5a-4ce8107cc03f  # ResourceRef of the FlowRun that spawned this task
   deletedAt: 2026-09-11T02:23:41Z  # Deleted upon completion, readable until the retention period ends
@@ -253,6 +257,8 @@ Example:
 ```yaml
 $schema: https://opendatafabric.org/schemas/flows/v1alpha1/FlowRun
 headers:
+  id: c27331ce-ce88-4ff9-8c5a-4ce8107cc03f
+  name: flow-run-c27331ce-ce88-4ff9-8c5a-4ce8107cc03f
   ownerReferences:
     - Flow:f47ac10b-58cc-4372-a567-0e02b2c3d479  # ResourceRef of the Flow that spawned this run
 spec:
