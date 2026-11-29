@@ -7,7 +7,8 @@
     "account",
     "id",
     "did",
-    "name"
+    "name",
+    "kind"
   ],
   "properties": {
     "account": {
@@ -29,6 +30,11 @@
       "type": "string",
       "format": "resource-name",
       "description": "Name of the dataset."
+    },
+    "kind": {
+      "$ref": "https://opendatafabric.org/schemas/datasets/v1alpha1/DatasetKind",
+      "description": "Kind of the dataset.",
+      "unevaluatedProperties": false
     }
   }
 }

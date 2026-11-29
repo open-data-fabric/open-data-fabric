@@ -3340,6 +3340,7 @@ pub mod datasets {
         pub id: odf::resources::ResourceID,
         pub did: odf::datasets::DatasetDid,
         pub name: odf::resources::ResourceName,
+        pub kind: datasets::DatasetKind,
     }
 
     impl IntoDto for DatasetHandle {
@@ -3356,6 +3357,7 @@ pub mod datasets {
                 id: v.id,
                 did: v.did,
                 name: v.name,
+                kind: v.kind.into(),
             }
         }
     }
@@ -3368,6 +3370,7 @@ pub mod datasets {
                 id: v.id,
                 did: v.did,
                 name: v.name,
+                kind: dtos::datasets::DatasetKind::try_from(v.kind)?,
             })
         }
     }

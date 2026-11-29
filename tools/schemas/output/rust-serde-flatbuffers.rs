@@ -1265,6 +1265,7 @@ impl<'fb> FlatbuffersSerializable<'fb> for odf::datasets::DatasetHandle {
         builder.add_id(id_offset);
         builder.add_did(did_offset);
         builder.add_name(name_offset);
+        builder.add_kind(self.kind.into());
         builder.finish()
     }
 }
@@ -1288,6 +1289,7 @@ impl<'fb> FlatbuffersDeserializable<fb::DatasetHandle<'fb>> for odf::datasets::D
                 .name()
                 .map(|v| odf::resources::ResourceName::try_from(v).unwrap())
                 .unwrap(),
+            kind: proxy.kind().into(),
         }
     }
 }

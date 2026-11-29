@@ -1608,6 +1608,7 @@ Link to a dataset.
 | `id` | `string` | V |  | ID of the dataset resource. |
 | `did` | `string` | V | [dataset-id](datasets/identity.md#unique-identifiers) | DID of the dataset. |
 | `name` | `string` | V |  | Name of the dataset. |
+| `kind` | [DatasetKind](#datasetkind-schema) | V |  | Kind of the dataset. |
 
 [![JSON Schema](https://img.shields.io/badge/schema-JSON-orange)](../schemas/datasets/v1alpha1/DatasetHandle.json)
 [![Flatbuffers Schema](https://img.shields.io/badge/schema-flatbuffers-blue)](../contracts/metadata/opendatafabric.fbs)

@@ -1340,6 +1340,8 @@ pub mod datasets {
         pub did: DatasetDid,
         /// Name of the dataset.
         pub name: ResourceName,
+        /// Kind of the dataset.
+        pub kind: datasets::DatasetKind,
     }
 
     impl IntoResourceRef for DatasetHandle {}
