@@ -131,8 +131,8 @@ pub fn render(model: model::Model, w: &mut dyn std::io::Write) -> Result<(), std
                 writeln!(w, "implement_serde_as!(dtos::{context}::{name}, {name});\n")?;
             }
 
-            if matches!(typ.metatype(), model::MetaType::ResourceCondition) {
-                render_resource_condition_type(typ, w)?;
+            if let Some(kind_trait) = resource_extension_trait(typ.metatype()) {
+                render_resource_extension_type(typ, kind_trait, w)?;
             }
         }
 
@@ -514,10 +514,29 @@ fn render_union(typ: &model::Union, w: &mut dyn std::io::Write) -> Result<(), st
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-/// Conditions are stored as JSON next to conditions of types unknown to ODF,
-/// so each one converts to and from a JSON value through its serde proxy
-fn render_resource_condition_type(
+/// The kind trait the consuming crate defines for typed values of a resource
+/// extension, or `None` when the meta type is not an extension
+fn resource_extension_trait(metatype: model::MetaType) -> Option<&'static str> {
+    match metatype {
+        model::MetaType::ResourceLabel => Some("ResourceLabelType"),
+        model::MetaType::ResourceAnnotation => Some("ResourceAnnotationType"),
+        model::MetaType::ResourceCondition => Some("ResourceConditionType"),
+        model::MetaType::Manifest
+        | model::MetaType::Resource
+        | model::MetaType::ResourceRef
+        | model::MetaType::ResourceHandle
+        | model::MetaType::Action
+        | model::MetaType::EngineMessage
+        | model::MetaType::Fragment => None,
+    }
+}
+
+/// Labels, annotations and conditions are stored as JSON next to ones of types
+/// unknown to ODF, so each one converts to and from a JSON value through its
+/// serde proxy. The empty kind trait lets maps accept only values of their kind
+fn render_resource_extension_type(
     typ: &model::TypeDefinition,
+    kind_trait: &str,
     w: &mut dyn std::io::Write,
 ) -> Result<(), std::io::Error> {
     let context = typ.id().context();
@@ -527,7 +546,7 @@ fn render_resource_condition_type(
     writeln!(
         w,
         r#"
-        impl crate::resources::ResourceConditionType for dtos::{context}::{name} {{
+        impl crate::resources::ResourceExtensionType for dtos::{context}::{name} {{
             fn type_uri_str() -> &'static str {{
                 "{type_uri}"
             }}
@@ -543,6 +562,8 @@ fn render_resource_condition_type(
                 <{name} as serde_with::DeserializeAs<'_, dtos::{context}::{name}>>::deserialize_as(value)
             }}
         }}
+
+        impl crate::resources::{kind_trait} for dtos::{context}::{name} {{}}
         "#
     )?;
 

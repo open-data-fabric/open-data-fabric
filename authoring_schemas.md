@@ -312,8 +312,8 @@ Codegen notes:
 - GraphQL also doesn't have a map type, so all maps are returned as JSON scalars
 - Rust:
   - `"codegen": { "rust": { "mapKeyFormat": "type-ref" } }` types the keys as `TypeRef`
-  - `"codegen": { "rust": { "mapValueDtoType": "Name" } }` makes the DTO hold values of a hand-written type `crate::{context}::Name` instead of `serde_json::Value`. Serde and Flatbuffers still read and write JSON, so the type converts from and into `serde_json::Value`. `ResourceConditions` uses it to hold typed conditions.
-  - Every schema with the `ResourceCondition` meta-schema gets an implementation of `ResourceConditionType`, which the consuming crate defines: its type URI and conversions to and from a JSON value through the serde proxy
+  - `"codegen": { "rust": { "mapValueDtoType": "Name" } }` makes the DTO hold values of a hand-written type `crate::{context}::Name` instead of `serde_json::Value`. Serde and Flatbuffers still read and write JSON, so the type converts from and into `serde_json::Value`. `ResourceLabels`, `ResourceAnnotations` and `ResourceConditions` use it to hold typed values.
+  - Every schema with the `ResourceLabel`, `ResourceAnnotation` or `ResourceCondition` meta-schema gets an implementation of `ResourceExtensionType`, which the consuming crate defines: its type URI and conversions to and from a JSON value through the serde proxy. It also gets the empty kind trait `ResourceLabelType`, `ResourceAnnotationType` or `ResourceConditionType` respectively, so a map accepts only values of its kind
 
 
 ## Strict Validation & Composability

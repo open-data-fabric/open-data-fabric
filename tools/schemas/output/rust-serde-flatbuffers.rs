@@ -6194,7 +6194,9 @@ impl<'fb> FlatbuffersSerializable<'fb> for odf::resources::ResourceAnnotations {
             .iter()
             .map(|(key, value)| {
                 let key_offset = fb.create_string(key.as_str());
-                let value_offset = fb.create_string(&serde_json::to_string(value).unwrap());
+                let value_offset = fb.create_string(
+                    &serde_json::to_string(&serde_json::Value::from(value.clone())).unwrap(),
+                );
                 let mut entry_builder = fb::ResourceAnnotationsEntryBuilder::new(fb);
                 entry_builder.add_key(key_offset);
                 entry_builder.add_value(value_offset);
@@ -6219,7 +6221,9 @@ impl<'fb> FlatbuffersDeserializable<fb::ResourceAnnotations<'fb>>
                 .iter()
                 .map(|entry| {
                     let key = entry.key().parse().unwrap();
-                    let value = serde_json::from_str(entry.value().unwrap()).unwrap();
+                    let value = serde_json::from_str::<serde_json::Value>(entry.value().unwrap())
+                        .unwrap()
+                        .into();
                     (key, value)
                 })
                 .collect(),
@@ -6475,7 +6479,9 @@ impl<'fb> FlatbuffersSerializable<'fb> for odf::resources::ResourceLabels {
             .iter()
             .map(|(key, value)| {
                 let key_offset = fb.create_string(key.as_str());
-                let value_offset = fb.create_string(&serde_json::to_string(value).unwrap());
+                let value_offset = fb.create_string(
+                    &serde_json::to_string(&serde_json::Value::from(value.clone())).unwrap(),
+                );
                 let mut entry_builder = fb::ResourceLabelsEntryBuilder::new(fb);
                 entry_builder.add_key(key_offset);
                 entry_builder.add_value(value_offset);
@@ -6498,7 +6504,9 @@ impl<'fb> FlatbuffersDeserializable<fb::ResourceLabels<'fb>> for odf::resources:
                 .iter()
                 .map(|entry| {
                     let key = entry.key().parse().unwrap();
-                    let value = serde_json::from_str(entry.value().unwrap()).unwrap();
+                    let value = serde_json::from_str::<serde_json::Value>(entry.value().unwrap())
+                        .unwrap()
+                        .into();
                     (key, value)
                 })
                 .collect(),
