@@ -130,6 +130,10 @@ pub fn render(model: model::Model, w: &mut dyn std::io::Write) -> Result<(), std
                 let name = typ.id().join("");
                 writeln!(w, "implement_serde_as!(dtos::{context}::{name}, {name});\n")?;
             }
+
+            if matches!(typ.metatype(), model::MetaType::ResourceCondition) {
+                render_resource_condition_type(typ, w)?;
+            }
         }
 
         writeln!(w, "}}\n")?;
@@ -510,6 +514,43 @@ fn render_union(typ: &model::Union, w: &mut dyn std::io::Write) -> Result<(), st
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+/// Conditions are stored as JSON next to conditions of types unknown to ODF,
+/// so each one converts to and from a JSON value through its serde proxy
+fn render_resource_condition_type(
+    typ: &model::TypeDefinition,
+    w: &mut dyn std::io::Write,
+) -> Result<(), std::io::Error> {
+    let context = typ.id().context();
+    let name = typ.id().join("");
+    let type_uri = typ.id().schema_id();
+
+    writeln!(
+        w,
+        r#"
+        impl crate::resources::ResourceConditionType for dtos::{context}::{name} {{
+            fn type_uri_str() -> &'static str {{
+                "{type_uri}"
+            }}
+
+            fn to_json(&self) -> Result<serde_json::Value, serde_json::Error> {{
+                <{name} as serde_with::SerializeAs<dtos::{context}::{name}>>::serialize_as(
+                    self,
+                    serde_json::value::Serializer,
+                )
+            }}
+
+            fn from_json(value: serde_json::Value) -> Result<Self, serde_json::Error> {{
+                <{name} as serde_with::DeserializeAs<'_, dtos::{context}::{name}>>::deserialize_as(value)
+            }}
+        }}
+        "#
+    )?;
+
+    Ok(())
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 fn render_enum(typ: &model::Enum, w: &mut dyn std::io::Write) -> Result<(), std::io::Error> {
     let context = typ.id.context();
     let name = typ.id.join("");
@@ -600,12 +641,18 @@ fn render_map(
 
     writeln!(w)?;
 
+    let has_value_dto_type = typ
+        .get_hint::<String>(CodegenLanguage::Rust, CodegenHint::MapValueDtoType)
+        .is_some();
+
     let entries_into = match typ.value_type {
+        _ if has_value_dto_type => "v.entries.into_iter().map(|(k, v)| (k, v.into())).collect()",
         model::Type::Custom(_) => "v.entries.into_iter().map(|(k, v)| (k, v.into())).collect()",
         _ => "v.entries",
     };
 
     let entries_try_into = match typ.value_type {
+        _ if has_value_dto_type => "v.entries.into_iter().map(|(k, v)| (k, v.into())).collect()",
         model::Type::Custom(_) => {
             "v.entries.into_iter().map(|(k, v)| -> Result<_, ValidationError> { Ok((k, v.try_into()?)) }).collect::<Result<_,_>>()?"
         }

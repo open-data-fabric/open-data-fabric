@@ -310,6 +310,10 @@ Codegen notes:
   - Flatbuffers does not have native maps, so additional `Entries` table will be created
   - A special codegen hint `"codegen": { "flatbuffers": { "mapFormat": "json-encoded-string" } }` can be used to embed the entire map as one JSON string without generating `Entries` table
 - GraphQL also doesn't have a map type, so all maps are returned as JSON scalars
+- Rust:
+  - `"codegen": { "rust": { "mapKeyFormat": "type-ref" } }` types the keys as `TypeRef`
+  - `"codegen": { "rust": { "mapValueDtoType": "Name" } }` makes the DTO hold values of a hand-written type `crate::{context}::Name` instead of `serde_json::Value`. Serde and Flatbuffers still read and write JSON, so the type converts from and into `serde_json::Value`. `ResourceConditions` uses it to hold typed conditions.
+  - Every schema with the `ResourceCondition` meta-schema gets an implementation of `ResourceConditionType`, which the consuming crate defines: its type URI and conversions to and from a JSON value through the serde proxy
 
 
 ## Strict Validation & Composability

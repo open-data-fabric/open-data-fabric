@@ -561,6 +561,7 @@ pub enum CodegenHint {
     DtoType,
     MapFormat,
     MapKeyFormat,
+    MapValueDtoType,
 }
 
 #[derive(Debug, Clone, Copy, Hash, PartialEq, Eq, serde::Serialize, serde::Deserialize)]

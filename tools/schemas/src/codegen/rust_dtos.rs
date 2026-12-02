@@ -100,6 +100,7 @@ pub fn render(model: model::Model, w: &mut dyn std::io::Write) -> Result<(), std
                 // TODO: Not supporting top-level scalar types yet
                 model::TypeDefinition::Scalar(_) => unreachable!(),
             }
+
             writeln!(w)?;
         }
 
@@ -376,7 +377,15 @@ fn render_map(typ: &model::Map, w: &mut dyn std::io::Write) -> Result<(), std::i
     };
 
     let key_type = format_type(&key_type);
-    let value_type = format_type(&typ.value_type);
+
+    // Externally defined value type, converted from and into the JSON value of
+    // the serde proxy
+    let value_type = match typ
+        .get_hint::<String>(CodegenLanguage::Rust, CodegenHint::MapValueDtoType)
+    {
+        Some(dto_type) => format!("crate::{}::{dto_type}", typ.id.context()),
+        None => format_type(&typ.value_type),
+    };
 
     writeln!(w, "#[derive(Clone, PartialEq, Eq, Debug)]")?;
     writeln!(w, "pub struct {} {{", typ.id.join(""))?;

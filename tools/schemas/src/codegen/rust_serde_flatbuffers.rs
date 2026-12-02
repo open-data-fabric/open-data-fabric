@@ -794,12 +794,22 @@ fn render_map_with_entry_table(
     let context = typ.id.context();
     let name = typ.id.join("");
 
+    let has_value_dto_type = typ
+        .get_hint::<String>(CodegenLanguage::Rust, CodegenHint::MapValueDtoType)
+        .is_some();
+
     let value_ser = match &typ.value_type {
+        model::Type::AnyJson if has_value_dto_type => format!(
+            "fb.create_string(&serde_json::to_string(&serde_json::Value::from(value.clone())).unwrap())"
+        ),
         model::Type::AnyJson => format!("fb.create_string(&serde_json::to_string(value).unwrap())"),
         model::Type::Custom(_) => format!("value.serialize(fb)"),
         _ => unreachable!(),
     };
     let value_de = match &typ.value_type {
+        model::Type::AnyJson if has_value_dto_type => format!(
+            "serde_json::from_str::<serde_json::Value>(entry.value().unwrap()).unwrap().into()"
+        ),
         model::Type::AnyJson => format!("serde_json::from_str(entry.value().unwrap()).unwrap()"),
         model::Type::Custom(id) => {
             format!(

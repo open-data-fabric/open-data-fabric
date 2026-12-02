@@ -5,7 +5,8 @@
   "type": "object",
   "codegen": {
     "rust": {
-      "mapKeyFormat": "type-ref"
+      "mapKeyFormat": "type-ref",
+      "mapValueDtoType": "ResourceConditionValue"
     }
   },
   "patternProperties": {
