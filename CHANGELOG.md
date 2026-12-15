@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+### Added
+- Rust codegen: generated enums and unions derive `strum::IntoStaticStr`, which gives the name of a variant as the schemas spell it
+
 ## [0.42.4] - 2026-12-03
 ### Added
 - `mapValueDtoType` Rust codegen hint: values of `ResourceLabels`, `ResourceAnnotations`, and `ResourceConditions` are generated as typed `ResourceLabelValue`, `ResourceAnnotationValue`, and `ResourceConditionValue`, and label, annotation, and condition types implement `ResourceExtensionType`
