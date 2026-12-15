@@ -319,7 +319,7 @@ fn render_struct(typ: &model::Struct, w: &mut dyn std::io::Write) -> Result<(), 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 fn render_union(typ: &model::Union, w: &mut dyn std::io::Write) -> Result<(), std::io::Error> {
-    writeln!(w, "#[derive(Clone, PartialEq, Eq, Debug)]")?;
+    writeln!(w, "#[derive(Clone, PartialEq, Eq, Debug, strum::IntoStaticStr)]")?;
     writeln!(w, "pub enum {} {{", typ.id.join(""))?;
     for variant in &typ.variants {
         writeln!(
@@ -352,9 +352,9 @@ fn render_union(typ: &model::Union, w: &mut dyn std::io::Write) -> Result<(), st
 fn render_enum(typ: &model::Enum, w: &mut dyn std::io::Write) -> Result<(), std::io::Error> {
     if typ.id.name() == "DatasetKind" {
         // TODO: Introduce `extra_derives`
-        writeln!(w, "#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]")?;
+        writeln!(w, "#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, strum::IntoStaticStr)]")?;
     } else {
-        writeln!(w, "#[derive(Clone, Copy, PartialEq, Eq, Debug)]")?;
+        writeln!(w, "#[derive(Clone, Copy, PartialEq, Eq, Debug, strum::IntoStaticStr)]")?;
     }
     writeln!(w, "pub enum {} {{", typ.id.join(""))?;
     for variant in &typ.variants {
