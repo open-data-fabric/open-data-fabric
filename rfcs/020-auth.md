@@ -36,6 +36,7 @@ This RFC defines the authorization model for ODF nodes. It specifies how account
   - [Attributes](#attributes)
   - [Actions](#actions)
     - [`AddLabel` action](#addlabel-action)
+    - [`ActAs` action](#actas-action)
   - [Policies and Policy Bindings](#policies-and-policy-bindings)
     - [Generic policies](#generic-policies)
     - [Engine-specific policies](#engine-specific-policies)
@@ -144,6 +145,8 @@ headers:
 spec:
   displayName: Ingest (prod)
 ```
+
+Running work as a service account requires the [`ActAs` action](#actas-action) on it.
 
 > **Note:** To avoid any ambiguity or impersonation, node implementations should ensure that names of nodes, users, and organizations are unique regardless of resource type, making it possible to refer to any account only by its name. Service account names don't follow this rule as they are always scoped under the owning account.
 
@@ -337,6 +340,12 @@ Below is a set of initial actions ODF will specify.
 |---|---|---|
 | `Decrypt` | `SecretSet` | Decrypt a secret from a `SecretSet` |
 
+**Auth actions** — operate on accounts:
+
+| Action | Object | Description |
+|---|---|---|
+| `ActAs` | `ServiceAccount` | Delegate work to be performed with the service account as principal |
+
 
 #### `AddLabel` action
 
@@ -355,6 +364,15 @@ permit(
   resource.owner in odf::auth::ResourceOwner::"acme"
 };
 ```
+
+
+#### `ActAs` action
+
+`ActAs` authorizes delegating work to a service account, e.g. specifying it as `serviceAccount` of a task or a flow. Without it, any principal allowed to create such resources under an account would gain the permissions of the most privileged service account of that account.
+
+The action is checked when the delegation is made (e.g. when a resource that specifies `serviceAccount` is created or updated). It is not checked again when the work is performed - at that point the service account itself is the principal, and the principal that made the delegation takes no part.
+
+Holding `ActAs` on a service account amounts to holding all of its permissions for the purpose of delegated work, including e.g. reading datasets that the holder can't read themselves. Accounts should therefore create narrow service accounts, one per purpose, rather than a single privileged one, and engine-specific policies may further restrict `ActAs` using the request context.
 
 
 ### Policies and Policy Bindings
@@ -583,6 +601,18 @@ namespace odf::auth {
     entity Group in [Group] = {
         owner: odf::auth::ResourceOwner,
     };
+
+    // Delegating work to be performed with the service account as principal
+    action actAs appliesTo {
+        principal: [
+            odf::auth::Node,
+            odf::auth::User,
+            odf::auth::ServiceAccount,
+            odf::auth::Anonymous
+        ],
+        resource: [odf::auth::ServiceAccount],
+        context: odf::Context,
+    };
 }
 
 namespace odf::resources {
@@ -741,6 +771,16 @@ permit(
     resource is odf::resources::Resource
 ) when {
     resource.owner has admins && principal in resource.owner.admins
+};
+
+// Owners and organization admins can delegate work to service accounts of their account
+permit(
+    principal is odf::auth::User,
+    action == odf::auth::Action::"actAs",
+    resource is odf::auth::ServiceAccount
+) when {
+    principal in resource.owner ||
+    (resource.owner has admins && principal in resource.owner.admins)
 };
 
 // Public datasets can be read by any authenticated principal (users and service accounts)
